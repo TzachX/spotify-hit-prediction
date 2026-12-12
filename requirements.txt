@@ -1,0 +1,15 @@
+# Developed and tested with Python 3.12
+pandas>=2.2
+numpy>=2.0
+scikit-learn>=1.8        # the notebooks use the l1_ratio argument of LogisticRegression introduced in 1.8
+xgboost>=3.0
+shap>=0.54
+matplotlib>=3.9
+statsmodels>=0.14
+scipy>=1.13
+pyarrow>=17
+kagglehub>=1.0           # downloads the dataset from Kaggle
+ydata-profiling>=4.16    # instant EDA report (notebook 1)
+setuptools<81            # ydata-profiling still imports pkg_resources
+jupyter
+nbconvert
