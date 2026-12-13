@@ -1,11 +1,18 @@
-"""Shared helpers for the Spotify hit-prediction project.
+"""Shared code for the Spotify hit-prediction project.
 
-Kept deliberately small: paths, data loading, and the few constants that
-all three notebooks must agree on.
+Everything the notebooks must agree on lives here: paths, data loading,
+the feature groups, the custom preprocessing steps, the preprocessing
+pipeline itself, and the plot style.
 """
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
+from sklearn.base import BaseEstimator, TransformerMixin
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler, TargetEncoder
 
 KAGGLE_DATASET = "joebeachcapital/30000-spotify-songs"
 RAW_FILE = "spotify_songs.csv"
@@ -53,20 +60,23 @@ def load_raw(force_download: bool = False) -> pd.DataFrame:
 # Feature groups (defined once so notebooks 2 and 3 agree)
 # ---------------------------------------------------------------------------
 TARGET = "is_hit"
-# Numeric features that are roughly symmetric: capped, then (optionally) scaled
+# Numeric features: capped at the 1st / 99th percentile, then (optionally) scaled
 NUMERIC = ["danceability", "energy", "loudness", "valence", "tempo", "duration_min",
-           "dance_energy", "valence_energy", "name_len", "name_words",
-           "song_age_years", "release_month", "album_n_tracks"]
-# Strongly right-skewed features: log-transformed first
+           "dance_energy", "valence_energy", "name_len", "name_words", "song_age_years"]
+# Right-skewed features (most songs near 0): log(1+x) first, then capped
 SKEWED = ["speechiness", "acousticness", "instrumentalness", "liveness"]
 # Already 0/1
 BINARY = ["mode", "is_remix", "has_feat", "is_remaster", "is_live", "is_instrumental",
           "date_is_year_only", "is_friday_release"]
-ONEHOT = ["genre", "key"]                  # few categories -> one-hot
+# Few categories with no order -> one-hot. release_month is a label too: 0 = month unknown, and
+# December (12) is next to January (1), so it must not be treated as a quantity.
+ONEHOT = ["genre", "key", "release_month"]
 TARGET_ENCODED = ["subgenre", "track_artist"]  # many categories -> target encoding
 FREQUENCY_ENCODED = ["track_artist"]       # artist catalogue size
-# "Exposure" features: partly a consequence of popularity, so used only in a comparison model
-EXPOSURE = ["n_playlists", "n_genres", "n_versions"]
+# "Exposure" features: counts of how often a song (or its album) shows up in the playlists.
+# They are partly a consequence of popularity and are counted over the whole table before the
+# train/test split, so they are used only in a comparison model, never in the main one.
+EXPOSURE = ["n_playlists", "n_genres", "n_versions", "album_n_tracks"]
 
 MODEL_COLUMNS = NUMERIC + SKEWED + BINARY + ONEHOT + ["subgenre", "track_artist"] + EXPOSURE
 
@@ -75,11 +85,6 @@ MODEL_COLUMNS = NUMERIC + SKEWED + BINARY + ONEHOT + ["subgenre", "track_artist"
 # Custom pipeline steps. Each one learns its parameters in fit() -- i.e. from
 # the training data (or training folds) only -- and re-applies them in transform().
 # ---------------------------------------------------------------------------
-import numpy as np
-from sklearn.base import BaseEstimator, TransformerMixin
-from sklearn.preprocessing import TargetEncoder
-
-
 class Winsorizer(BaseEstimator, TransformerMixin):
     """Cap each numeric column at its [lower, upper] quantiles (outlier handling)."""
 
@@ -158,16 +163,17 @@ def make_preprocessor(scale: bool = False, exposure: bool = False, exclude=()):
     exposure -- also include the playlist-exposure features (comparison model only)
     exclude  -- input columns to leave out (result of feature selection)
     """
-    from sklearn.compose import ColumnTransformer
-    from sklearn.pipeline import make_pipeline
-    from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
-
     scaler = [StandardScaler()] if scale else []
     log1p = FunctionTransformer(np.log1p, feature_names_out="one-to-one")
 
+    # The data has no missing numeric values; the median imputer only makes the pipeline safe
+    # for new songs that might have one (the median is learned from the training data).
+    def impute():
+        return SimpleImputer(strategy="median")
+
     steps = [
-        ("num", make_pipeline(Winsorizer(), *scaler), NUMERIC),
-        ("skew", make_pipeline(log1p, Winsorizer(), *scaler), SKEWED),
+        ("num", make_pipeline(impute(), Winsorizer(), *scaler), NUMERIC),
+        ("skew", make_pipeline(impute(), log1p, Winsorizer(), *scaler), SKEWED),
         ("bin", "passthrough", BINARY),
         ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False), ONEHOT),
         ("target", make_pipeline(RareCategoryGrouper(min_count=5),
@@ -176,7 +182,7 @@ def make_preprocessor(scale: bool = False, exposure: bool = False, exclude=()):
         ("freq", make_pipeline(FrequencyEncoder(), log1p, *scaler), FREQUENCY_ENCODED),
     ]
     if exposure:
-        steps.append(("exposure", make_pipeline(Winsorizer(), *scaler), EXPOSURE))
+        steps.append(("exposure", make_pipeline(impute(), Winsorizer(), *scaler), EXPOSURE))
     # Feature selection: drop the excluded input columns, and any group left empty
     steps = [(name, trans, [c for c in cols if c not in exclude]) for name, trans, cols in steps]
     steps = [s for s in steps if s[2]]

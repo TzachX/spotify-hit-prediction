@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hit prediction notebooks explained</title>
+<meta name="claude:search" content="A step-by-step walkthrough of four machine learning notebooks that predict whether a Spotify song is a hit. Each step shows what the notebook does, the real code and the result. It ends with a worked example of precision and recall and a searchable glossary of terms such as mean, recall, overfitting and cross-validation. A further section covers other methods tried on the same data, such as SMOTE, PCA, clustering and text mining, and another explains how many times the models were trained. A study guide or explainer for a class presentation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: sticky step list on the left, one reading column (about 68ch) on the right; stacks on phones. */
+  --paper:#f4f6fa; --panel:#ffffff; --ink:#16213a; --muted:#55607a; --line:#d7dde8;
+  --blue:#1f6fd0; --orange:#c9541a; --plain-bg:#fff3ea; --code-bg:#eef1f7;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",Consolas,"Courier New",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#10151f; --panel:#182030; --ink:#e8ecf4; --muted:#a3adc2; --line:#2c374b;
+    --blue:#6aaaf5; --orange:#f2935c; --plain-bg:#2a2019; --code-bg:#0c111a;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#10151f; --panel:#182030; --ink:#e8ecf4; --muted:#a3adc2; --line:#2c374b;
+  --blue:#6aaaf5; --orange:#f2935c; --plain-bg:#2a2019; --code-bg:#0c111a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+a{color:var(--blue)}
+a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;max-width:1120px;margin:0 auto;padding:32px 20px 80px}
+.side{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-size:15px}
+.side h2{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:18px 0 6px}
+.side ol,.side ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.side a{display:block;padding:4px 8px;border-radius:6px;color:var(--ink);text-decoration:none}
+.side a:hover{background:var(--panel)}
+.side a.on{background:var(--panel);box-shadow:inset 3px 0 0 var(--orange);font-weight:600}
+main{display:flex;flex-direction:column;gap:56px;min-width:0}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,5vw,44px);line-height:1.1;margin:0 0 12px;text-wrap:balance}
+h2{font-family:var(--display);font-weight:700;font-size:28px;line-height:1.2;margin:0;text-wrap:balance}
+h3{font-family:var(--display);font-weight:500;font-size:19px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+ul,ol{max-width:66ch}
+.lede{font-size:20px;color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:20px}
+.fact{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.fact b{display:block;font-family:var(--display);font-size:26px;font-variant-numeric:tabular-nums}
+.fact span{color:var(--muted);font-size:15px}
+.phase{display:flex;flex-direction:column;gap:16px;scroll-margin-top:16px}
+.tags{display:flex;gap:8px;flex-wrap:wrap;font-size:14px}
+.tag{padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--panel)}
+.tag.step{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600}
+.plain{background:var(--plain-bg);border-radius:10px;padding:14px 18px}
+.plain h3{color:var(--orange)}
+.plain p:last-child{margin-bottom:0}
+.does li{margin-bottom:6px}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.5}
+code{font-family:var(--mono);font-size:.88em}
+.cap{font-size:14px;color:var(--muted);margin:6px 0 0}
+figure{margin:0}
+figure .frame{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto}
+figure img{display:block;max-width:100%;height:auto;margin:0 auto}
+figure img.tall{max-height:640px;width:auto}
+.result{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.result p:last-child{margin-bottom:0}
+.result ul{margin:0;padding-left:20px}
+.result li{margin-bottom:6px}
+.plain ul{margin:0;padding-left:20px}
+.method{display:flex;flex-direction:column;gap:12px;padding-top:20px;border-top:1px solid var(--line);scroll-margin-top:16px}
+.method>h3{font-weight:700;font-size:21px;margin:0}
+.term{border-bottom:1px dotted var(--blue);text-decoration:none}
+.cm{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;max-width:520px;font-size:15px}
+.cm div{padding:10px;border-radius:8px;text-align:center}
+.cm .h{color:var(--muted);font-size:14px;display:flex;align-items:center;justify-content:center}
+.cm .c{background:var(--panel);border:1px solid var(--line)}
+.cm .c b{display:block;font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums}
+.cm .good{border-color:var(--blue)}
+.cm .bad{border-color:var(--orange)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;font-size:16px;min-width:480px}
+th,td{text-align:left;padding:7px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:600}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.gsearch{display:flex;flex-direction:column;gap:6px;max-width:420px}
+.gsearch input{font:inherit;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.ggroup{display:flex;flex-direction:column;gap:10px}
+.ggroup h3{margin-top:10px}
+dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.g{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;scroll-margin-top:16px}
+.g:target{border-color:var(--orange);box-shadow:0 0 0 2px var(--orange)}
+dt{font-family:var(--display);font-weight:700}
+dd{margin:4px 0 0;font-size:16px}
+dd small{display:block;color:var(--muted);font-size:14.5px;margin-top:4px}
+.none{color:var(--muted)}
+@media (max-width:820px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:20px;padding:20px 16px 60px}
+  .side{position:static;max-height:none}
+  .side ol,.side ul{flex-direction:row;flex-wrap:wrap}
+  .side a.on{box-shadow:inset 0 -3px 0 var(--orange)}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav class="side" aria-label="Steps">
+  <h2>Start</h2>
+  <ul><li><a href="#top">Overview</a></li></ul>
+  <h2>Notebook 1</h2>
+  <ol>
+    <li><a href="#load">Load the data</a></li>
+    <li><a href="#step-1">1. Data preparation</a></li>
+    <li><a href="#step-2">2. Exploring (EDA)</a></li>
+  </ol>
+  <h2>Notebook 2</h2>
+  <ol>
+    <li><a href="#step-3">3. Data cleansing</a></li>
+    <li><a href="#step-5">5. Feature engineering</a></li>
+    <li><a href="#split">Train / test split</a></li>
+    <li><a href="#step-4">4. Categorical encoding</a></li>
+  </ol>
+  <h2>Notebook 3</h2>
+  <ol>
+    <li><a href="#step-8">8. Modeling setup</a></li>
+    <li><a href="#step-7">7. Scaling</a></li>
+    <li><a href="#step-6">6. Feature selection</a></li>
+    <li><a href="#step-9">9. Models and tuning</a></li>
+    <li><a href="#step-10">10. Evaluation</a></li>
+  </ol>
+  <h2>Notebook 4</h2>
+  <ol>
+    <li><a href="#extra">Other course methods</a></li>
+    <li><a href="#training">Running and iterations</a></li>
+  </ol>
+  <h2>Reference</h2>
+  <ul>
+    <li><a href="#worked">Precision and recall, worked</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+  </ul>
+</nav>
+
+<main>
+<header id="top">
+  <h1>The hit prediction notebooks, step by step</h1>
+  <p class="lede">Three notebooks teach a computer to guess whether a Spotify song is a hit, and a fourth tries every other method from the course on the same songs. This page walks through them in the order they run. Every step has what the notebook does, the real code, and what came out.</p>
+  <p>Step numbers follow the project brief. The notebooks run a few of them in a different order, for reasons explained at each step. Dotted words link to the <a href="#glossary">glossary</a> at the bottom.</p>
+  <div class="facts">
+    <div class="fact"><b>24,788</b><span>songs, one row each</span></div>
+    <div class="fact"><b>24%</b><span>of them are hits</span></div>
+    <div class="fact"><b>23</b><span>clues (features) the model uses</span></div>
+    <div class="fact"><b>85%</b><span>real hits in the model's top 5% picks</span></div>
+  </div>
+</header>
+
+<section class="phase" id="load">
+  <div class="tags"><span class="tag step">Before step 1</span><span class="tag">Notebook 1</span></div>
+  <h2>Load the data</h2>
+  <p>The notebook downloads one file from Kaggle, <code>spotify_songs.csv</code>, and opens it as a table. Each <a class="term" href="#g-row">row</a> is a song inside a playlist and each <a class="term" href="#g-column">column</a> is one fact about it.</p>
+  <pre><code>raw = su.load_raw()          # downloads from Kaggle the first time, then reuses the file
+print("Shape:", raw.shape)   # Shape: (32833, 23)</code></pre>
+  <div class="result"><p><strong>Result:</strong> 32,833 rows and 23 columns. Five rows have no song name or artist; everything else is filled in.</p></div>
+</section>
+
+<section class="phase" id="step-1">
+  <div class="tags"><span class="tag step">Step 1</span><span class="tag">Notebook 1</span></div>
+  <h2>Data preparation</h2>
+  <p>The raw table is not ready to learn from. This step reshapes it so that each song appears once, removes columns that carry no information, and creates the answer column the model will learn to predict.</p>
+  <h3>What the notebook does</h3>
+  <ol class="does">
+    <li><strong>One row per song.</strong> Rows with the same base title and artist are merged. The base title is the name without version tags, so <code>Lean On</code> and <code>Lean On (feat. MØ &amp; DJ Snake)</code> count as one song. The most popular version is kept, and the lost playlist information is saved as new columns such as <code>n_playlists</code>.</li>
+    <li><strong>Reduce large categories.</strong> There are about 10,700 artists and 63% of them have a single song. Artists with fewer than 5 songs are grouped as "Other".</li>
+    <li><strong>Remove redundant columns.</strong> ID codes and playlist and album names are dropped.</li>
+    <li><strong>Define the <a class="term" href="#g-target">target</a>.</strong> A song is a hit when its popularity is 60 or more.</li>
+  </ol>
+  <pre><code># a song = base title + artist; the base title drops "(feat. X)", "- Remastered 2011", "[Live]" and similar tags
+def base_title(name):
+    full = name.str.lower().str.strip()
+    base = (full.str.replace(r"\s*[\(\[].*$", "", regex=True)
+                .str.replace(r"\s+-\s+.*$", "", regex=True)
+                .str.replace(r"\s+(feat\.?|ft\.?|featuring)\s+.*$", "", regex=True).str.strip())
+    return base.where(base.str.len() &gt; 0, full)
+
+df["song_key"] = base_title(df.track_name) + " || " + df.track_artist.str.lower().str.strip()
+
+# keep the most popular version of each song
+rep = (df.sort_values(["track_popularity", "track_album_release_date"], ascending=[False, True])
+       .drop_duplicates("song_key").set_index("song_key"))
+
+# the answer column
+HIT_THRESHOLD = 60
+songs["is_hit"] = (songs.track_popularity &gt;= HIT_THRESHOLD).astype(int)</code></pre>
+  <figure>
+    <div class="frame"><img src="figures/01_popularity_distribution.png" alt="Histogram of popularity scores, with songs at 60 or more coloured as hits" loading="lazy"></div>
+    <p class="cap">How many songs have each popularity score. Everything right of the dashed line counts as a hit.</p>
+  </figure>
+  <div class="result"><p><strong>Result:</strong> 24,788 songs, of which 5,909 (23.8%) are hits. Matching on the exact name would have left 26,230.</p><p><strong>Why it matters:</strong> without this, the same song (or a remaster of it) could sit in both the training set and the test set, and the model would look good by remembering it. That mistake is called <a class="term" href="#g-leakage">leakage</a>.</p></div>
+</section>
+
+<section class="phase" id="step-2">
+  <div class="tags"><span class="tag step">Step 2</span><span class="tag">Notebook 1</span></div>
+  <h2>Exploratory data analysis (EDA)</h2>
+  <p>Before building anything, the notebook looks at the data with tables and charts: how the values are spread, how hits differ from other songs, and which columns move together.</p>
+  <h3>What the notebook does</h3>
+  <ol class="does">
+    <li><strong>Instant report.</strong> One command writes an automatic summary of every column.</li>
+    <li><strong>Descriptive analysis.</strong> It compares the <a class="term" href="#g-mean">mean</a> of each sound measurement for hits and for the rest, and the hit rate by genre, year and artist.</li>
+    <li><strong>Relationships.</strong> It measures <a class="term" href="#g-correlation">correlation</a> between columns, checks <a class="term" href="#g-vif">VIF</a> for columns that repeat each other, and <a class="term" href="#g-mi">mutual information</a> with the target.</li>
+  </ol>
+  <pre><code># average of each audio feature for hits and for non-hits
+cmp = songs.groupby("is_hit")[audio].mean().T
+
+# how strongly each pair of columns moves together (-1 to 1)
+corr = songs[num_cols].corr(method="spearman")</code></pre>
+  <figure>
+    <div class="frame"><img src="figures/01_audio_features_by_class.png" alt="Ten small charts comparing the distribution of each audio feature for hits and non-hits; the two curves nearly overlap in most" loading="lazy"></div>
+    <p class="cap">Each small chart compares hits (orange) with other songs (blue) on one sound measurement. The curves almost overlap: sound alone says little.</p>
+  </figure>
+  <figure>
+    <div class="frame"><img class="tall" src="figures/01_hit_rate_by_genre.png" alt="Bar charts of hit rate by genre and by subgenre" loading="lazy"></div>
+    <p class="cap">Share of songs that are hits, by genre and by subgenre. The dashed line is the overall 24%.</p>
+  </figure>
+  <div class="result">
+    <p><strong>What we learned:</strong></p>
+    <ul>
+      <li>How a song sounds says only a little. The clearest difference is that hits are almost never instrumental.</li>
+      <li>The kind of music says a lot: 32% of pop songs are hits, 11% of EDM songs.</li>
+      <li>The artist says a lot: artists with one song in the data have 11% hits; artists with five or more have 33%.</li>
+      <li>A trap: songs in five or more playlists are hits 91% of the time. But songs get added to playlists because they are already popular, so this clue would be cheating. It is set aside.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="phase" id="step-3">
+  <div class="tags"><span class="tag step">Step 3</span><span class="tag">Notebook 2</span></div>
+  <h2>Data cleansing</h2>
+  <p>Real data has holes and mistakes. This step handles <a class="term" href="#g-missing">missing values</a>, values that cannot be true, messy dates, and <a class="term" href="#g-outlier">outliers</a>.</p>
+  <h3>What the notebook does</h3>
+  <ol class="does">
+    <li><strong>Missing values.</strong> 4 songs have no name and no artist. A name cannot be guessed, so those rows are removed.</li>
+    <li><strong>Impossible values.</strong> 2 songs have a tempo of zero or last only a few seconds. Removed.</li>
+    <li><strong>Dates.</strong> Release dates came in three formats (full date, year and month, year only). All are turned into real dates. A release whose day is unknown is often stored as 1 January (9.5% of full dates fall on that day, against 0.3% by chance), so those count as year-only too.</li>
+    <li><strong>Outliers.</strong> Extreme values are capped: anything beyond the top or bottom 1% is pulled back to that limit. Columns that are mostly near zero with a long tail get a <a class="term" href="#g-log">log transform</a> first, which pulls the tail in a little.</li>
+  </ol>
+  <pre><code>songs = songs.dropna(subset=["track_name", "track_artist"])            # missing values
+invalid = (songs.tempo == 0) | (songs.duration_ms &lt; 30_000) | (songs.danceability == 0)
+songs = songs[~invalid]                                                 # impossible values
+
+# outlier capping: learn the 1% and 99% limits, then clip to them
+self.lower_ = np.quantile(X, self.lower, axis=0)
+self.upper_ = np.quantile(X, self.upper, axis=0)
+return np.clip(X, self.lower_, self.upper_)</code></pre>
+  <figure>
+    <div class="frame"><img src="figures/02_outlier_handling.png" alt="Histograms of four features before and after capping or log transform" loading="lazy"></div>
+    <p class="cap">Top row: before. Bottom row: after capping or the log transform. The long thin tails are shorter.</p>
+  </figure>
+  <div class="result"><p><strong>Result:</strong> 24,782 songs remain. No song was deleted for being unusual, only for being invalid.</p></div>
+</section>
+
+<section class="phase" id="step-5">
+  <div class="tags"><span class="tag step">Step 5</span><span class="tag">Notebook 2</span></div>
+  <h2>Feature engineering</h2>
+  <p>A <a class="term" href="#g-feature">feature</a> is one clue the model can use. This step builds new clues out of the existing columns. The notebook does it before encoding because some new features come from text and dates that are removed afterwards.</p>
+  <h3>What the notebook does</h3>
+  <ol class="does">
+    <li><strong>From the date:</strong> age of the song, release month, and whether it came out on a Friday (the music industry's release day).</li>
+    <li><strong>From the title:</strong> is it a remix, does it feature another artist, is it a remaster or live version, how long the title is.</li>
+    <li><strong>From the sound numbers:</strong> combinations, such as danceability multiplied by energy.</li>
+    <li><strong>From the artist</strong> (learned later, from training data only): how many songs the artist has and how often they are hits.</li>
+  </ol>
+  <pre><code>songs["song_age_years"] = (snapshot - songs.release_dt).dt.days / 365.25
+songs["dance_energy"]   = songs.danceability * songs.energy
+songs["is_remix"] = name.str.contains(r"\bremix\b|\bmix\b", regex=True).astype(int)
+songs["has_feat"] = name.str.contains(r"\bfeat\b|\bft\b|\bfeaturing\b|\(with ", regex=True).astype(int)</code></pre>
+  <div class="result">
+    <p><strong>Result:</strong> 14 new features in this step, and two more about the artist that are learned later. Two quick checks that they carry signal:</p>
+    <ul>
+      <li>Songs with a featured artist are hits 39% of the time, against 23% for the rest.</li>
+      <li>Remixes are hits 12% of the time, against 25% for the rest.</li>
+    </ul>
+    <p>The popularity score itself is removed here. The answer was built from it, so leaving it in would hand the model the answer.</p>
+  </div>
+</section>
+
+<section class="phase" id="split">
+  <div class="tags"><span class="tag step">Part of step 8</span><span class="tag">Notebook 2</span></div>
+  <h2>Train / test split</h2>
+  <p>The songs are divided into a <a class="term" href="#g-train">training set</a> the model learns from and a <a class="term" href="#g-test">test set</a> kept hidden until the very end.</p>
+  <pre><code>train, test = train_test_split(songs, test_size=su.TEST_SIZE,        # 20% for the test
+                               stratify=songs[su.TARGET],              # same share of hits in both
+                               random_state=su.RANDOM_STATE)</code></pre>
+  <div class="result"><p><strong>Result:</strong> 19,825 training songs and 4,957 test songs, each with 23.8% hits. A check for the same recording on both sides finds 4 test songs (0.08%). Keeping the share of hits equal in both parts is called a <a class="term" href="#g-stratified">stratified</a> split.</p></div>
+</section>
+
+<section class="phase" id="step-4">
+  <div class="tags"><span class="tag step">Step 4</span><span class="tag">Notebook 2</span></div>
+  <h2>Categorical encoding</h2>
+  <p>A model only understands numbers. <a class="term" href="#g-categorical">Categorical</a> columns such as genre or artist hold words, so each must be converted. The method depends on how many different values the column has.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Column</th><th>Different values</th><th>Method</th><th>What it produces</th></tr></thead>
+    <tbody>
+      <tr><td>Genre</td><td class="n">6</td><td><a class="term" href="#g-onehot">One-hot</a></td><td>Six yes/no columns</td></tr>
+      <tr><td>Musical key</td><td class="n">12</td><td>One-hot</td><td>Twelve yes/no columns</td></tr>
+      <tr><td>Release month</td><td class="n">13</td><td>One-hot</td><td>Twelve months plus "unknown". A month is a label: December is next to January</td></tr>
+      <tr><td>Subgenre</td><td class="n">24</td><td><a class="term" href="#g-targetenc">Target encoding</a></td><td>One number: that subgenre's hit rate</td></tr>
+      <tr><td>Artist</td><td class="n">about 9,300</td><td>Target encoding and <a class="term" href="#g-freqenc">frequency encoding</a></td><td>The artist's hit rate and their number of songs</td></tr>
+    </tbody>
+  </table></div>
+  <pre><code>("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False), ONEHOT),
+("target", make_pipeline(RareCategoryGrouper(min_count=5),              # rare artists become "Other"
+                         NamedTargetEncoder(target_type="binary")), TARGET_ENCODED),
+("freq",   make_pipeline(FrequencyEncoder(), log1p), FREQUENCY_ENCODED),</code></pre>
+  <p class="cap">Excerpt from <code>make_preprocessor()</code> in <code>src/spotify_utils.py</code>, shortened.</p>
+  <div class="result">
+    <p><strong>Result:</strong> a table of 57 number columns, ready for a model.</p>
+    <p><strong>Two cautions the notebook handles:</strong></p>
+    <ul>
+      <li>Numbering the genres 1, 2, 3 (<a class="term" href="#g-labelenc">label encoding</a>) was avoided, because the model would think genre 3 is "three times" genre 1.</li>
+      <li>Target encoding uses the answer column, so it can cheat. Each song's value is computed from other songs only, and only from training data. This is done by putting all these steps in a <a class="term" href="#g-pipeline">pipeline</a>.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="phase" id="step-8">
+  <div class="tags"><span class="tag step">Step 8</span><span class="tag">Notebook 3</span></div>
+  <h2>Modeling setup</h2>
+  <p>Before comparing models, the notebook fixes how they will be checked and scored. It uses <a class="term" href="#g-cv">cross-validation</a> on the training set and chooses scores that suit a problem where hits are rare.</p>
+  <pre><code>cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=RS)      # 5 piles
+SCORING = {"pr_auc": "average_precision", "roc_auc": "roc_auc"}      # the two main scores</code></pre>
+  <div class="result"><p><strong>Scores used:</strong> <a class="term" href="#g-prauc">PR-AUC</a> is the main one, with <a class="term" href="#g-rocauc">ROC-AUC</a> beside it. <a class="term" href="#g-precision">Precision</a>, <a class="term" href="#g-recall">recall</a> and <a class="term" href="#g-f1">F1</a> are added once a yes/no cut-off is chosen.</p></div>
+</section>
+
+<section class="phase" id="step-7">
+  <div class="tags"><span class="tag step">Step 7</span><span class="tag">Notebook 3</span></div>
+  <h2>Normalization / standardization (scaling)</h2>
+  <p>Features come on very different scales. <a class="term" href="#g-scaling">Scaling</a> puts them on the same one. It is switched on for the model that needs it and off for those that do not.</p>
+  <pre><code>make_model(logreg(), scale=True)   # logistic regression: scaled
+make_model(xgb())                  # tree models: no scaling needed</code></pre>
+  <div class="result"><p><strong>Why only one model:</strong> tree models ask questions like "is tempo above 120?". The answer is the same whatever the unit, so scaling changes nothing for them.</p></div>
+</section>
+
+<section class="phase" id="step-6">
+  <div class="tags"><span class="tag step">Step 6</span><span class="tag">Notebook 3</span></div>
+  <h2>Feature selection</h2>
+  <p>More clues are not always better. This step measures how useful each feature is, in three different ways, and removes the ones that do not help. It needs a trained model to measure with, which is why the notebook runs it after the setup.</p>
+  <h3>The three checks</h3>
+  <ol class="does">
+    <li><strong>A penalty model (<a class="term" href="#g-l1">L1</a>).</strong> A model that pays a price for every feature it uses, so it drops the weak ones by itself. Its strength is chosen by cross-validation. It kept 17 of the 57 columns.</li>
+    <li><strong><a class="term" href="#g-perm">Permutation importance</a>.</strong> Shuffle one feature and measure how much the score falls.</li>
+    <li><strong><a class="term" href="#g-shap">SHAP</a>.</strong> Measures how much each feature pushes each single prediction up or down.</li>
+  </ol>
+  <pre><code>l1_model = make_model(logreg(l1_ratio=1, solver="liblinear", C=L1_C), scale=True).fit(X_fs_tr, y_fs_tr)   # L1_C chosen by CV
+perm = permutation_importance(xgb_fs, X_fs_val, y_fs_val, scoring="average_precision", n_repeats=10)
+shap_values = shap.TreeExplainer(clf_fs).shap_values(Xv)</code></pre>
+  <figure>
+    <div class="frame"><img src="figures/03_feature_importance.png" alt="Three bar charts ranking features by SHAP, permutation importance and L1 coefficients; artist, subgenre and song age lead in all three" loading="lazy"></div>
+    <p class="cap">The three checks side by side. They agree on the top three: the artist, the subgenre and the song's age.</p>
+  </figure>
+  <div class="result"><p><strong>Result:</strong> five features did nothing in two of the checks and were removed (mode, live version, remaster flag, instrumental flag, year-only date). The score did not get worse. 23 of 28 features remain.</p><p>The playlist and album counts would have lifted the score from 0.607 to 0.712, but they are the "trap" from step 2 and stay out.</p></div>
+</section>
+
+<section class="phase" id="step-9">
+  <div class="tags"><span class="tag step">Step 9</span><span class="tag">Notebook 3</span></div>
+  <h2>Model selection and fine tuning</h2>
+  <p>Four models are compared. Each is then tuned: its settings, called <a class="term" href="#g-hyper">hyperparameters</a>, are adjusted to find the best version. Finally a <a class="term" href="#g-threshold">threshold</a> is chosen to turn the model's probability into a yes or no.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Model</th><th>How it works, simply</th><th>PR-AUC, default</th><th>PR-AUC, tuned</th></tr></thead>
+    <tbody>
+      <tr><td><a class="term" href="#g-baseline">Baseline</a></td><td>Ignores the song, always gives the average</td><td class="n">0.238</td><td class="n">-</td></tr>
+      <tr><td><a class="term" href="#g-logreg">Logistic regression</a></td><td>Adds up weighted clues with one formula</td><td class="n">0.557</td><td class="n">0.557</td></tr>
+      <tr><td><a class="term" href="#g-forest">Random forest</a></td><td>Hundreds of decision trees that vote</td><td class="n">0.601</td><td class="n">0.604</td></tr>
+      <tr><td><a class="term" href="#g-xgb">XGBoost</a></td><td>Trees built one after another, each fixing the last one's mistakes</td><td class="n">0.607</td><td class="n">0.611</td></tr>
+    </tbody>
+  </table></div>
+  <pre><code># try random combinations of settings, score each with 5-fold cross-validation
+search = RandomizedSearchCV(pipe, space, n_iter=n_iter, scoring=SCORING, refit="pr_auc", cv=cv)
+search.fit(X_train, y_train)
+
+# choose the cut-off that gives the best balance of precision and recall
+oof = cross_val_predict(final_model, X_train, y_train, cv=cv, method="predict_proba")[:, 1]
+prec, rec, thr = precision_recall_curve(y_train, oof)
+f1 = 2 * prec[:-1] * rec[:-1] / (prec[:-1] + rec[:-1] + 1e-12)
+THRESHOLD = float(thr[f1.argmax()])     # 0.24</code></pre>
+  <figure>
+    <div class="frame"><img src="figures/03_threshold.png" alt="Line chart of precision, recall and F1 against the decision threshold, with the chosen threshold marked at 0.24" loading="lazy"></div>
+    <p class="cap">Raise the cut-off and precision goes up while recall goes down. The dashed line marks the cut-off with the best F1.</p>
+  </figure>
+  <div class="result">
+    <p><strong>Result:</strong> XGBoost wins, narrowly: the random forest is within the fold-to-fold variation (about 0.013). Tuning helped only a little (0.607 to 0.611), which tells us the limit is the information in the data and not the settings.</p>
+    <p><strong>An honesty check:</strong> on artists the model has never seen, the score drops from 0.611 to 0.469. That is still twice the baseline, but it shows the model leans on the artist's history.</p>
+  </div>
+</section>
+
+<section class="phase" id="step-10">
+  <div class="tags"><span class="tag step">Step 10</span><span class="tag">Notebook 3</span></div>
+  <h2>Model evaluation</h2>
+  <p>Every choice is now fixed. The final model is trained on all the training songs and run once on the 4,957 test songs it has never seen.</p>
+  <pre><code>final_model.fit(X_train, y_train)
+test_proba = final_model.predict_proba(X_test)[:, 1]      # a probability for each test song
+test_pred  = (test_proba &gt;= THRESHOLD).astype(int)        # yes / no</code></pre>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Score</th><th>Cross-validation</th><th>Test set</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td>PR-AUC</td><td class="n">0.610</td><td class="n">0.640</td><td>Guessing at random gives 0.238. 95% interval on the test set: 0.612 to 0.666</td></tr>
+      <tr><td>ROC-AUC</td><td class="n">0.822</td><td class="n">0.836</td><td>Ranks a hit above a non-hit 84% of the time</td></tr>
+      <tr><td>Precision</td><td class="n">0.512</td><td class="n">0.525</td><td>About half of the songs it calls hits are hits</td></tr>
+      <tr><td>Recall</td><td class="n">0.681</td><td class="n">0.684</td><td>It finds about two thirds of all hits</td></tr>
+      <tr><td>F1</td><td class="n">0.585</td><td class="n">0.594</td><td>Balance of the two</td></tr>
+    </tbody>
+  </table></div>
+  <figure>
+    <div class="frame"><img src="figures/03_test_evaluation.png" alt="Confusion matrix, ROC curve and precision-recall curve for the test set" loading="lazy"></div>
+    <p class="cap">Left: the <a class="term" href="#g-cm">confusion matrix</a>. Middle and right: the curves behind ROC-AUC and PR-AUC.</p>
+  </figure>
+  <figure>
+    <div class="frame"><img src="figures/03_shap_summary.png" alt="SHAP summary plot of the fifteen most important features" loading="lazy"></div>
+    <p class="cap">What pushes a prediction. Each dot is a song. A dot on the right pushed towards "hit". Red means the feature's value was high for that song.</p>
+  </figure>
+  <div class="result">
+    <ul>
+      <li>Test and cross-validation scores are in line, so the model did not just memorise.</li>
+      <li>Used as a ranking, it is stronger: of its top 5% of songs, 85% are hits. Of its top 10%, 75%.</li>
+      <li>What it learned: the artist matters most, then the subgenre, then the song's age. For sound: hits are rarely instrumental and tend to be loud and danceable.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="phase" id="extra">
+  <div class="tags"><span class="tag step">Beyond the brief</span><span class="tag">Notebook 4</span></div>
+  <h2>The other methods from the course</h2>
+  <p>Notebooks 1 to 3 follow the project brief and end with one model. Notebook 4 takes the other methods taught in the course and runs each on the same training songs, with the same 5-fold <a class="term" href="#g-cv">cross-validation</a>. The test set is not loaded at all.</p>
+
+  <div class="method" id="x-stats">
+    <h3>A. Hypothesis tests</h3>
+    <p>Notebook 1 showed that hits and other songs look a little different in the charts. A <a class="term" href="#g-hyptest">hypothesis test</a> checks whether such a difference could be chance. The Mann-Whitney U test is used for the sound numbers and the chi-square test for genre.</p>
+    <div class="result"><p><strong>What happened:</strong> eight of the ten sound numbers really differ between hits and other songs, but only slightly. Speechiness and tempo do not differ at all. Genre and subgenre are linked to hits more strongly than any sound number.</p></div>
+  </div>
+
+  <div class="method" id="x-iso">
+    <h3>B. Anomaly detection with Isolation Forest</h3>
+    <p>Notebook 2 looked for <a class="term" href="#g-outlier">outliers</a> one column at a time. An <a class="term" href="#g-isoforest">Isolation Forest</a> looks at all ten sound numbers together and marks the songs that are unusual as a whole.</p>
+    <div class="result"><p><strong>What happened:</strong> asked for the oddest 2%, it marked 397 songs. They are quiet, acoustic, instrumental tracks: real songs of a rare kind, not mistakes. They are hits about half as often as the rest (13% against 24%). Training without them gave the same score (0.606 against 0.607), so they stay in.</p></div>
+  </div>
+
+  <div class="method" id="x-impute">
+    <h3>C. Smarter ways to fill empty cells</h3>
+    <p><a class="term" href="#g-impute">Imputation</a> means filling in <a class="term" href="#g-missing">missing values</a>. The sound columns here have none, so this part is a test built on purpose: hide 10% of three columns, let each method guess them back, and measure how far off it is.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Method</th><th>Average error (1.0 = no better than the plain average)</th></tr></thead>
+      <tbody>
+        <tr><td>Column mean</td><td class="n">1.01</td></tr>
+        <tr><td>Column median</td><td class="n">1.05</td></tr>
+        <tr><td>KNN (similar songs)</td><td class="n">0.79</td></tr>
+        <tr><td>Iterative (from the other columns)</td><td class="n">0.75</td></tr>
+      </tbody>
+    </table></div>
+    <div class="result"><p><strong>What happened:</strong> the neighbour and detective ways are about a quarter more accurate than the average. This is a practice exercise only. The real data has no gaps in these columns, so the project fills nothing in.</p></div>
+  </div>
+
+  <div class="method" id="x-models">
+    <h3>D. More models</h3>
+    <p>Step 9 compared four models. Here five more from the course go through the same preparation and the same 5-fold cross-validation.</p>
+    <figure>
+      <div class="frame"><img src="figures/04_all_models.png" alt="Bar chart of cross-validated PR-AUC for ten models; tuned XGBoost is highest at 0.611 and Naive Bayes lowest of the real models at 0.504" loading="lazy"></div>
+      <p class="cap">Every model on the same data. The final model is in orange. The baseline (0.238) is the score for guessing.</p>
+    </figure>
+    <div class="result"><p><strong>What happened:</strong> scores run from 0.50 (Naive Bayes) to 0.60 (extra trees, random forest). XGBoost stays first with 0.611. One tree alone scores 0.52 and 300 trees voting score 0.60, which shows why "many trees" works.</p></div>
+  </div>
+
+  <div class="method" id="x-grid">
+    <h3>Grid search</h3>
+    <p>Step 9 tuned with <a class="term" href="#g-random-search">random search</a>. <a class="term" href="#g-grid">Grid search</a> is the other way taught in class: write a short list for each setting and try every combination.</p>
+    <div class="result"><p><strong>What happened:</strong> the single tree went from 0.522 to 0.543 and KNN from 0.553 to 0.565. The worst settings on the same lists scored 0.405 and 0.450, so for these two simple models the settings matter a lot.</p></div>
+  </div>
+
+  <div class="method" id="x-oob">
+    <h3>Out-of-bag score</h3>
+    <p>A <a class="term" href="#g-forest">random forest</a> can score itself without a separate validation set. This is the <a class="term" href="#g-oob">out-of-bag</a> score.</p>
+    <div class="result"><p><strong>What happened:</strong> the out-of-bag PR-AUC is 0.629, more generous than 5-fold cross-validation (0.601). A plausible reason, not tested, is that the artist counts and the list of frequent artists were prepared once from all the songs before the forest was built, while cross-validation prepares them again inside each fold. Cross-validation is the stricter score, so the project keeps it.</p></div>
+  </div>
+
+  <div class="method" id="x-imb">
+    <h3>E. Fixing the imbalance</h3>
+    <p>Only 24% of songs are hits (<a class="term" href="#g-imbalance">class imbalance</a>). Four fixes from the course are tried: class weights, over-sampling, under-sampling and <a class="term" href="#g-smote">SMOTE</a>.</p>
+    <pre><code># the sampler sits inside the pipeline, so only the training folds are changed
+# and the validation songs keep the real 24% hit rate
+ImbPipeline([("prep", su.make_preprocessor(scale=scale, exclude=EXCLUDE)),
+             ("sampler", SMOTE(random_state=RS)),
+             ("clf", clf)])</code></pre>
+    <div class="result"><p><strong>What happened:</strong> the model did not get better at ranking songs (PR-AUC stayed at 0.61 or dropped slightly). It only became more willing to say "hit": <a class="term" href="#g-recall">recall</a> rose from 0.35 to about 0.65. Lowering the cut-off to 0.24 in step 9 already does that, without changing the data. The project keeps the cut-off.</p></div>
+  </div>
+
+  <div class="method" id="x-pca">
+    <h3>F. PCA and K-means clustering</h3>
+    <p>Both are unsupervised: they look only at the ten sound numbers and never see which songs are hits. <a class="term" href="#g-pca">PCA</a> squashes columns into fewer columns. <a class="term" href="#g-kmeans">K-means</a> sorts songs into groups.</p>
+    <figure>
+      <div class="frame"><img src="figures/04_pca.png" alt="Left: share of variation kept by each principal component, 22% for the first. Right: songs plotted on the first two components, hits and non-hits overlapping" loading="lazy"></div>
+      <p class="cap">Left: how much each new column keeps. Right: every song on the first two. Hits and other songs sit on top of each other.</p>
+    </figure>
+    <div class="result"><p><strong>What happened:</strong> two squashed columns keep only 37% of the information, and a model fed with them gets worse (0.338 with the ten sound numbers, 0.270 with two components). The clusters are blurry. One group does stand out: 1,808 instrumental dance tracks, of which only 7% are hits. The project keeps the original columns.</p></div>
+  </div>
+
+  <div class="method" id="x-text">
+    <h3>G. Text mining on song titles</h3>
+    <p>Step 5 made a few title clues by hand (is it a remix, does it say "feat."). Here <a class="term" href="#g-tfidf">TF-IDF</a> turns every word of every title into its own column.</p>
+    <div class="result"><p><strong>What happened:</strong> titles alone score 0.309, a little above guessing (0.238). The words it found are "mix", "edit", "live" (bad signs) and "with" or "feat" with a famous name (good signs). Those are the clues already made by hand. Adding all 2,448 word columns to the model did not help (0.547 against 0.557).</p></div>
+  </div>
+
+  <div class="method" id="x-reg">
+    <h3>H. Regression: predict the number itself</h3>
+    <p>The project asks a yes/no question. <a class="term" href="#g-regression">Regression</a> predicts the 0 to 100 popularity score instead. Linear regression, ridge and lasso are tried.</p>
+    <div class="result"><p><strong>What happened:</strong> the guess is off by 17 points on average. Always guessing the average is off by 19, so the gain is small (R² 0.157). Ridge and lasso gave the same result as the plain line. Using the predicted number to rank songs also works less well than asking the yes/no question directly (0.429 against 0.462).</p></div>
+  </div>
+
+  <div class="method" id="x-time">
+    <h3>I. Time series</h3>
+    <p>A <a class="term" href="#g-timeseries">time series</a> is a count lined up in time. Here: songs released per month from 2010 to 2019, split into trend and season, then a forecast of 2019 from the years before.</p>
+    <figure>
+      <div class="frame"><img src="figures/04_time_series.png" alt="Three charts: songs released per month from 2010 to 2019, rising steeply at the end; the seasonal pattern, with October highest at 1.31 times an average month and January lowest at 0.69; and the share of hits by release month, rising after 2014" loading="lazy"></div>
+      <p class="cap">Left: songs per release month, with the trend as the thick line. Middle: the season, where 1 is an average month. Right: the share of hits by release month.</p>
+    </figure>
+    <div class="result"><p><strong>What happened:</strong> there are far more recent songs, because playlists prefer new music. October is the busiest release month and January the quietest. Dates stored as 1 January are left out as year-only; with them in, January wrongly looked like the biggest month. Every forecast of 2019 misses by more than a third. This data is a snapshot of playlists, not a steady stream, so it suits a time series poorly. The useful part, how old a song is, is already a clue in the model.</p></div>
+  </div>
+
+  <div class="result"><p><strong>Overall:</strong> the final model and its test scores are unchanged. Notebook 4 adds evidence for four choices: a yes/no question over predicting the number, a tuned cut-off over resampling, hand-made title clues over a full text model, and the original sound numbers over squashed ones.</p></div>
+</section>
+
+<section class="phase" id="training">
+  <div class="tags"><span class="tag">Common question</span><span class="tag">Notebooks 3 and 4</span></div>
+  <h2>Did the models need running and iterations?</h2>
+  <p>Yes. No model knows anything until it is trained, and training means running code that goes over the songs. In this project "iterations" happen at three levels.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Level</th><th>What repeats</th><th>In this project</th></tr></thead>
+    <tbody>
+      <tr><td>1. Inside one model</td><td>The model improves itself step by step</td><td>The final <a class="term" href="#g-xgb">XGBoost</a> builds 564 small trees one after another, each fixing the mistakes left by the ones before. <a class="term" href="#g-logreg">Logistic regression</a> nudges its weights over and over until they stop changing. A <a class="term" href="#g-forest">random forest</a> builds 300 trees, but they do not depend on each other. KNN and Naive Bayes do not iterate at all.</td></tr>
+      <tr><td>2. <a class="term" href="#g-cv">Cross-validation</a></td><td>Every model is trained 5 times, each time checked on a different fifth of the training songs</td><td>Every score on this page marked "cross-validation" is the average of 5 trainings.</td></tr>
+      <tr><td>3. Tuning</td><td>Many versions of the same model, each with different settings</td><td><a class="term" href="#g-random-search">Random search</a>: 40 versions of XGBoost, 15 of the random forest, 15 of logistic regression. <a class="term" href="#g-grid">Grid search</a>: 24 versions of the decision tree and 12 of KNN. Each version goes through the 5 folds.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Notebook</th><th>Roughly how many times a model is trained</th><th>Time to run (desktop PC, 24 processor cores)</th></tr></thead>
+    <tbody>
+      <tr><td>3. Modeling and evaluation</td><td>About 450, of which 350 are the tuning (70 versions x 5)</td><td class="n">about 3 minutes</td></tr>
+      <tr><td>4. Other course methods</td><td>About 350, of which 180 are the two grid searches (36 versions x 5)</td><td class="n">about 1 minute</td></tr>
+    </tbody>
+  </table></div>
+  <div class="result">
+    <ul>
+      <li><strong>The final model itself is trained once</strong>, on all 19,825 training songs, after every choice is fixed. That single training takes seconds. Almost all of the running time goes into choosing, not into the final model.</li>
+      <li><strong>The test set is used once</strong>, at the very end. None of the repeated runs touch it.</li>
+      <li><strong>The runs are repeatable.</strong> The random choices use a fixed seed, so running the notebooks again gives the same numbers.</li>
+      <li>No graphics card and no days of training are needed. That would be the case for deep learning, which this project does not use.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="phase" id="worked">
+  <div class="tags"><span class="tag">Worked example</span></div>
+  <h2>Precision and recall, with the real numbers</h2>
+  <p>The test set has 4,957 songs. The model said yes or no for each, and each song really is or is not a hit. That gives four groups.</p>
+  <div class="cm" role="group" aria-label="Confusion matrix of the test set">
+    <div></div><div class="h">Model said "not a hit"</div><div class="h">Model said "hit"</div>
+    <div class="h">Really not a hit</div><div class="c good"><b>3,042</b>correct "no"</div><div class="c bad"><b>733</b>false alarm</div>
+    <div class="h">Really a hit</div><div class="c bad"><b>373</b>missed hit</div><div class="c good"><b>809</b>correct "yes"</div>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Score</th><th>The question it answers</th><th>The sum</th><th>Answer</th></tr></thead>
+    <tbody>
+      <tr><td>Precision</td><td>When the model says "hit", how often is it right?</td><td class="n">809 / (809 + 733)</td><td class="n">0.525</td></tr>
+      <tr><td>Recall</td><td>Of all the real hits, how many did it find?</td><td class="n">809 / (809 + 373)</td><td class="n">0.684</td></tr>
+      <tr><td>Accuracy</td><td>How many answers were right in total?</td><td class="n">(3,042 + 809) / 4,957</td><td class="n">0.777</td></tr>
+      <tr><td>F1</td><td>One number that is high only when precision and recall are both high</td><td class="n">2 x 0.525 x 0.684 / (0.525 + 0.684)</td><td class="n">0.594</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="phase" id="glossary">
+  <div class="tags"><span class="tag">Reference</span></div>
+  <h2>Glossary</h2>
+  <p>Every term used above, in one or two sentences, with an example from this project where there is one.</p>
+  <div class="gsearch">
+    <label for="gfilter">Search the glossary</label>
+    <input id="gfilter" type="search" placeholder="Type a word, for example recall" autocomplete="off">
+  </div>
+  <p class="none" id="gnone" hidden>No term matches. Try a shorter word.</p>
+
+  <div class="ggroup"><h3>Basic statistics</h3><dl>
+    <div class="g" id="g-mean"><dt>Mean (average)</dt><dd>Add up all the values and divide by how many there are.<small>The mean popularity of the songs is 40.9.</small></dd></div>
+    <div class="g" id="g-median"><dt>Median</dt><dd>The middle value when everything is sorted. Half are below it, half above. Unlike the mean, a few extreme values do not move it.<small>The median popularity is 44.</small></dd></div>
+    <div class="g" id="g-std"><dt>Standard deviation</dt><dd>How spread out the values are around the mean. Small means everyone is close to average; large means values are scattered.<small>Popularity has a standard deviation of 23.1.</small></dd></div>
+    <div class="g" id="g-percentile"><dt>Percentile</dt><dd>The value below which a given share of the data falls.<small>The 75th percentile of popularity is 59: three quarters of songs score 59 or less.</small></dd></div>
+    <div class="g" id="g-distribution"><dt>Distribution</dt><dd>How often each value occurs. A histogram is a picture of it.</dd></div>
+    <div class="g" id="g-skew"><dt>Skewed</dt><dd>A distribution with most values bunched at one end and a long tail at the other.<small>Most songs have instrumentalness near 0, with a few near 1.</small></dd></div>
+    <div class="g" id="g-outlier"><dt>Outlier</dt><dd>A value far from the rest. It may be an error or just unusual.<small>A track that lasts more than 8 minutes.</small></dd></div>
+    <div class="g" id="g-iqr"><dt>IQR (interquartile range)</dt><dd>The distance between the 25th and 75th percentile: the range of the middle half of the data. A common rule flags values more than 1.5 IQR beyond that middle half as outliers.</dd></div>
+    <div class="g" id="g-correlation"><dt>Correlation</dt><dd>A number from -1 to 1 saying how much two columns move together. 1: they rise together. -1: one rises as the other falls. 0: no link.<small>Energy and loudness have a correlation of 0.67.</small></dd></div>
+    <div class="g" id="g-probability"><dt>Probability</dt><dd>A number from 0 to 1 for how likely something is. 0.24 means a 24% chance.</dd></div>
+  </dl></div>
+
+  <div class="ggroup"><h3>Words about the data</h3><dl>
+    <div class="g" id="g-row"><dt>Row (observation)</dt><dd>One example in the table. Here, one song.</dd></div>
+    <div class="g" id="g-column"><dt>Column (variable)</dt><dd>One kind of fact recorded for every row, such as tempo or genre.</dd></div>
+    <div class="g" id="g-feature"><dt>Feature</dt><dd>A column given to the model as a clue.<small>Loudness, genre and the song's age are features.</small></dd></div>
+    <div class="g" id="g-target"><dt>Target (label)</dt><dd>The answer the model tries to predict.<small>is_hit: 1 for a hit, 0 otherwise.</small></dd></div>
+    <div class="g" id="g-categorical"><dt>Categorical</dt><dd>A column whose values are names, not amounts.<small>Genre: pop, rock, rap.</small></dd></div>
+    <div class="g" id="g-numeric"><dt>Numeric</dt><dd>A column whose values are amounts you can do arithmetic with.<small>Tempo, loudness.</small></dd></div>
+    <div class="g" id="g-missing"><dt>Missing value</dt><dd>An empty cell. It must be filled in (imputed) or its row removed before modeling.</dd></div>
+    <div class="g" id="g-imbalance"><dt>Class imbalance</dt><dd>When one answer is much rarer than the other.<small>24% hits against 76% non-hits.</small></dd></div>
+    <div class="g" id="g-classification"><dt>Classification</dt><dd>Predicting a category, such as yes or no. Predicting a number is called regression.</dd></div>
+  </dl></div>
+
+  <div class="ggroup"><h3>Preparing the data</h3><dl>
+    <div class="g" id="g-eda"><dt>EDA</dt><dd>Exploratory data analysis: looking at the data with summaries and charts before modeling.</dd></div>
+    <div class="g" id="g-vif"><dt>VIF</dt><dd>Variance inflation factor. It measures how well one feature can be worked out from the others. Above about 5, features are repeating each other.<small>All the audio features here are below 3.</small></dd></div>
+    <div class="g" id="g-mi"><dt>Mutual information</dt><dd>How much knowing one column tells you about another. Unlike correlation, it also catches links that are not a straight line.</dd></div>
+    <div class="g" id="g-log"><dt>Log transform</dt><dd>Replacing each value with its logarithm. It squeezes a long tail so that large values sit closer to the rest.</dd></div>
+    <div class="g" id="g-winsor"><dt>Capping (winsorizing)</dt><dd>Pulling extreme values back to a limit instead of deleting them.<small>Anything above the 99th percentile is set to the 99th percentile.</small></dd></div>
+    <div class="g" id="g-onehot"><dt>One-hot encoding</dt><dd>Turning a category into one yes/no column for each possible value.<small>Genre becomes six columns: is it pop, is it rock, and so on.</small></dd></div>
+    <div class="g" id="g-labelenc"><dt>Label encoding</dt><dd>Replacing each category with a number: pop = 1, rock = 2. Simple, but it invents an order that is not real, so it was not used here.</dd></div>
+    <div class="g" id="g-targetenc"><dt>Target encoding</dt><dd>Replacing a category with the average of the target for that category.<small>"Dance pop" becomes 0.42, its hit rate.</small></dd></div>
+    <div class="g" id="g-freqenc"><dt>Frequency encoding</dt><dd>Replacing a category with how many times it appears.<small>An artist becomes their number of songs.</small></dd></div>
+    <div class="g" id="g-scaling"><dt>Scaling (standardization)</dt><dd>Shifting and stretching a column so its mean is 0 and its standard deviation is 1, so that all features are on the same scale.</dd></div>
+    <div class="g" id="g-pipeline"><dt>Pipeline</dt><dd>A chain of preparation steps and a model, treated as one object. It guarantees every step is learned from training data only.</dd></div>
+    <div class="g" id="g-leakage"><dt>Leakage</dt><dd>When the model gets information it would not have in real use, so its score looks better than it is.<small>Using the popularity score to predict whether a song is popular.</small></dd></div>
+  </dl></div>
+
+  <div class="ggroup"><h3>Models</h3><dl>
+    <div class="g" id="g-model"><dt>Model</dt><dd>A rule the computer learns from examples, which turns features into a prediction.</dd></div>
+    <div class="g" id="g-baseline"><dt>Baseline</dt><dd>The simplest possible predictor, used as the mark to beat.<small>Always guessing the average hit rate.</small></dd></div>
+    <div class="g" id="g-logreg"><dt>Logistic regression</dt><dd>A model that multiplies each feature by a weight, adds them up, and turns the total into a probability.</dd></div>
+    <div class="g" id="g-tree"><dt>Decision tree</dt><dd>A flowchart of yes/no questions that ends in a prediction.<small>Is the artist's hit rate above 30%? Is it a remix?</small></dd></div>
+    <div class="g" id="g-forest"><dt>Random forest</dt><dd>Many decision trees, each trained on a slightly different sample, that vote on the answer.</dd></div>
+    <div class="g" id="g-xgb"><dt>XGBoost (gradient boosting)</dt><dd>Many small trees built in sequence, each one trained to correct the errors of those before it.</dd></div>
+    <div class="g" id="g-hyper"><dt>Hyperparameter</dt><dd>A setting chosen before training, such as how many trees to build or how deep each may grow.</dd></div>
+    <div class="g" id="g-random-search"><dt>Random search</dt><dd>Tuning by trying random combinations of hyperparameters and keeping the best. Grid search tries every combination on a fixed grid.</dd></div>
+    <div class="g" id="g-l1"><dt>L1 penalty (lasso)</dt><dd>A cost added for every feature weight. It pushes the weights of unhelpful features to exactly zero, which removes them.</dd></div>
+    <div class="g" id="g-overfit"><dt>Overfitting</dt><dd>When a model memorises its training examples instead of learning the pattern. It scores well in practice and badly on new data.</dd></div>
+  </dl></div>
+
+  <div class="ggroup"><h3>Methods tried in notebook 4</h3><dl>
+    <div class="g" id="g-hyptest"><dt>Hypothesis test and p-value</dt><dd>A test asks whether a difference between two groups could be chance. The p-value is how likely a difference that large would be if the groups were really the same. Small (below 0.05 or 0.01) means "probably not chance". It does not say the difference is big.</dd></div>
+    <div class="g" id="g-isoforest"><dt>Isolation Forest</dt><dd>An anomaly detector. It cuts the data with random splits; unusual rows get separated after very few cuts.<small>It flagged 397 quiet, instrumental songs.</small></dd></div>
+    <div class="g" id="g-impute"><dt>Imputation</dt><dd>Filling in missing values. Simple: use the column mean. KNN imputation: use the average of the most similar rows. Iterative imputation: predict each column from the others.</dd></div>
+    <div class="g" id="g-knn"><dt>K-nearest neighbours (KNN)</dt><dd>To judge a song, find the K most similar songs and see how many of them are hits.</dd></div>
+    <div class="g" id="g-nb"><dt>Naive Bayes</dt><dd>A probability rule that treats every feature as unrelated to the others. Fast and simple, weaker when features overlap.</dd></div>
+    <div class="g" id="g-svm"><dt>Support vector machine (SVM)</dt><dd>Draws the boundary that leaves the widest possible gap between the two classes.</dd></div>
+    <div class="g" id="g-grid"><dt>Grid search</dt><dd>Tuning by trying every combination from a fixed list of settings.</dd></div>
+    <div class="g" id="g-oob"><dt>Out-of-bag (OOB) score</dt><dd>Each tree in a random forest trains on a sample of the rows. The rows it did not see can be used to check it, giving a score without a separate validation set.</dd></div>
+    <div class="g" id="g-smote"><dt>Resampling and SMOTE</dt><dd>Ways to balance rare and common answers in the training data. Over-sampling repeats the rare rows, under-sampling drops common ones, and SMOTE invents new rare rows between existing ones.</dd></div>
+    <div class="g" id="g-pca"><dt>PCA</dt><dd>Principal component analysis. It replaces many related columns with a few new ones that keep as much of the variation as possible.</dd></div>
+    <div class="g" id="g-kmeans"><dt>K-means clustering</dt><dd>Splits the rows into K groups so that rows in a group are similar. It is unsupervised: it never sees the target.</dd></div>
+    <div class="g" id="g-tfidf"><dt>TF-IDF</dt><dd>A way to turn text into numbers. Each word gets a score that is high when it appears in this text and rare elsewhere.</dd></div>
+    <div class="g" id="g-regression"><dt>Regression and R²</dt><dd>Regression predicts a number instead of a category. R² is the share of the variation the model explains: 0 is no better than the mean, 1 is perfect. Ridge and lasso are linear regression with a penalty on large weights.<small>R² 0.157 for predicting the popularity score.</small></dd></div>
+    <div class="g" id="g-timeseries"><dt>Time series</dt><dd>Values ordered in time. The trend is the long-run direction; seasonality is a pattern that repeats every year.</dd></div>
+  </dl></div>
+
+  <div class="ggroup"><h3>Checking a model</h3><dl>
+    <div class="g" id="g-train"><dt>Training set</dt><dd>The examples the model learns from.<small>19,825 songs.</small></dd></div>
+    <div class="g" id="g-test"><dt>Test set</dt><dd>Examples kept hidden and used once at the end to measure real performance.<small>4,957 songs.</small></dd></div>
+    <div class="g" id="g-validation"><dt>Validation set</dt><dd>A part of the training data held back to check the model while making choices, so the test set stays untouched.</dd></div>
+    <div class="g" id="g-cv"><dt>Cross-validation</dt><dd>Splitting the training data into parts (folds), training on all but one and checking on the one left out, then rotating. The scores are averaged.<small>5 folds here.</small></dd></div>
+    <div class="g" id="g-stratified"><dt>Stratified</dt><dd>A split that keeps the share of each answer the same in every part.<small>23.8% hits in both train and test.</small></dd></div>
+    <div class="g" id="g-threshold"><dt>Threshold</dt><dd>The cut-off that turns a probability into yes or no.<small>Here, 0.24 or more counts as "hit".</small></dd></div>
+    <div class="g" id="g-cm"><dt>Confusion matrix</dt><dd>A 2 by 2 table counting correct "yes", correct "no", false alarms and misses.</dd></div>
+    <div class="g" id="g-tp"><dt>True positive / false positive</dt><dd>A true positive is a real hit the model called a hit. A false positive is a false alarm: called a hit, but is not.<small>809 and 733 on the test set.</small></dd></div>
+    <div class="g" id="g-fn"><dt>True negative / false negative</dt><dd>A true negative is a correct "no". A false negative is a miss: a real hit the model said no to.<small>3,042 and 373 on the test set.</small></dd></div>
+  </dl></div>
+
+  <div class="ggroup"><h3>Scores</h3><dl>
+    <div class="g" id="g-accuracy"><dt>Accuracy</dt><dd>The share of all answers that are right. Misleading when one answer is rare.<small>0.777 here, but always saying "no" would already give 0.762.</small></dd></div>
+    <div class="g" id="g-precision"><dt>Precision</dt><dd>Of the songs the model called hits, the share that really are.<small>809 of 1,542 = 0.525.</small></dd></div>
+    <div class="g" id="g-recall"><dt>Recall</dt><dd>Of the real hits, the share the model found.<small>809 of 1,182 = 0.684.</small></dd></div>
+    <div class="g" id="g-f1"><dt>F1 score</dt><dd>One number combining precision and recall. It is high only when both are high.<small>0.594.</small></dd></div>
+    <div class="g" id="g-rocauc"><dt>ROC-AUC</dt><dd>The chance that the model gives a random hit a higher score than a random non-hit. 0.5 is guessing, 1.0 is perfect.<small>0.836.</small></dd></div>
+    <div class="g" id="g-prauc"><dt>PR-AUC (average precision)</dt><dd>A summary of precision and recall across every possible threshold. A random guesser scores the hit rate; 1.0 is perfect. Well suited to rare answers.<small>0.640 against 0.238 for guessing.</small></dd></div>
+    <div class="g" id="g-lift"><dt>Lift</dt><dd>How many times better than random the model's top picks are.<small>85% hits in the top 5% against 24% overall is a lift of 3.6.</small></dd></div>
+  </dl></div>
+
+  <div class="ggroup"><h3>Explaining a model</h3><dl>
+    <div class="g" id="g-importance"><dt>Feature importance</dt><dd>A measure of how much a model relies on each feature.</dd></div>
+    <div class="g" id="g-perm"><dt>Permutation importance</dt><dd>Shuffle one feature's values so they become nonsense and measure how much the score drops. A big drop means the feature mattered.</dd></div>
+    <div class="g" id="g-shap"><dt>SHAP</dt><dd>A method that splits each single prediction into contributions from each feature: which ones pushed it up and which pushed it down, and by how much.</dd></div>
+  </dl></div>
+</section>
+</main>
+</div>
+
+<script>
+(function () {
+  // Glossary filter
+  var input = document.getElementById('gfilter');
+  var entries = Array.prototype.slice.call(document.querySelectorAll('.g'));
+  var groups = Array.prototype.slice.call(document.querySelectorAll('.ggroup'));
+  var none = document.getElementById('gnone');
+  function filter() {
+    var q = input.value.trim().toLowerCase(), shown = 0;
+    entries.forEach(function (e) {
+      var hit = !q || e.textContent.toLowerCase().indexOf(q) !== -1;
+      e.hidden = !hit; if (hit) shown++;
+    });
+    groups.forEach(function (g) { g.hidden = !g.querySelector('.g:not([hidden])'); });
+    none.hidden = shown > 0;
+  }
+  input.addEventListener('input', filter);
+  // Following a term link clears the filter so the target entry is visible
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest ? ev.target.closest('a.term') : null;
+    if (a && input.value) { input.value = ''; filter(); }
+  });
+
+  // Highlight the current step in the side list
+  var links = Array.prototype.slice.call(document.querySelectorAll('.side a'));
+  var byId = {};
+  links.forEach(function (l) { byId[l.getAttribute('href').slice(1)] = l; });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (items) {
+      items.forEach(function (it) {
+        if (it.isIntersecting && byId[it.target.id]) {
+          links.forEach(function (l) { l.classList.remove('on'); });
+          byId[it.target.id].classList.add('on');
+        }
+      });
+    }, { rootMargin: '-10% 0px -75% 0px' });
+    Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+  }
+})();
+</script>
+</body>
+</html>

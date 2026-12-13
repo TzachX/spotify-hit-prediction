@@ -1,4 +1,5 @@
-# Developed and tested with Python 3.12
+# Developed and tested with Python 3.12 and: scikit-learn 1.10.0, pandas 2.3.3, numpy 2.3.5, xgboost 3.4.1
+# Lower bounds (not exact pins) so that the install also resolves on Google Colab
 pandas>=2.2
 numpy>=2.0
 scikit-learn>=1.8        # the notebooks use the l1_ratio argument of LogisticRegression introduced in 1.8
@@ -6,6 +7,7 @@ xgboost>=3.0
 shap>=0.54
 matplotlib>=3.9
 statsmodels>=0.14
+imbalanced-learn>=0.14   # resampling for imbalanced classes (notebook 4)
 scipy>=1.13
 pyarrow>=17
 kagglehub>=1.0           # downloads the dataset from Kaggle

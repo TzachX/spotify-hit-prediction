@@ -1,0 +1,310 @@
+{
+  "all_models_cv": {
+    "Baseline (no features)": {
+      "PR-AUC": 0.2384,
+      "PR-AUC std": 0.0001,
+      "ROC-AUC": 0.5
+    },
+    "Gaussian Naive Bayes": {
+      "PR-AUC": 0.5037,
+      "PR-AUC std": 0.0147,
+      "ROC-AUC": 0.7399
+    },
+    "Decision tree": {
+      "PR-AUC": 0.5222,
+      "PR-AUC std": 0.0139,
+      "ROC-AUC": 0.7682
+    },
+    "K-nearest neighbours": {
+      "PR-AUC": 0.5534,
+      "PR-AUC std": 0.0141,
+      "ROC-AUC": 0.7883
+    },
+    "Logistic regression": {
+      "PR-AUC": 0.5565,
+      "PR-AUC std": 0.0136,
+      "ROC-AUC": 0.7924
+    },
+    "SVM (RBF kernel)": {
+      "PR-AUC": 0.5625,
+      "PR-AUC std": 0.0212,
+      "ROC-AUC": 0.7585
+    },
+    "Extra trees": {
+      "PR-AUC": 0.5975,
+      "PR-AUC std": 0.0142,
+      "ROC-AUC": 0.8124
+    },
+    "Random forest": {
+      "PR-AUC": 0.601,
+      "PR-AUC std": 0.0131,
+      "ROC-AUC": 0.8154
+    },
+    "XGBoost": {
+      "PR-AUC": 0.607,
+      "PR-AUC std": 0.0137,
+      "ROC-AUC": 0.8194
+    },
+    "XGBoost, tuned (final model)": {
+      "PR-AUC": 0.6107,
+      "PR-AUC std": 0.0138,
+      "ROC-AUC": 0.822
+    }
+  },
+  "grid_search": {
+    "Decision tree": {
+      "default PR-AUC": 0.5222,
+      "best PR-AUC": 0.5429,
+      "worst PR-AUC in grid": 0.4051,
+      "best settings": {
+        "max_depth": 9,
+        "min_samples_leaf": 100
+      }
+    },
+    "K-nearest neighbours": {
+      "default PR-AUC": 0.5534,
+      "best PR-AUC": 0.5651,
+      "worst PR-AUC in grid": 0.4497,
+      "best settings": {
+        "n_neighbors": 100,
+        "weights": "distance"
+      }
+    }
+  },
+  "oob": {
+    "Out-of-bag": {
+      "PR-AUC": 0.629,
+      "ROC-AUC": 0.8284,
+      "Accuracy": 0.8113
+    },
+    "5-fold cross-validation": {
+      "PR-AUC": 0.601,
+      "ROC-AUC": 0.8154,
+      "Accuracy": null
+    }
+  },
+  "imbalance": {
+    "Logistic regression | Nothing": {
+      "PR-AUC": 0.5554,
+      "ROC-AUC": 0.7923,
+      "precision @0.5": 0.6642,
+      "recall @0.5": 0.2666,
+      "F1 @0.5": 0.3804
+    },
+    "Logistic regression | Class weights": {
+      "PR-AUC": 0.5544,
+      "ROC-AUC": 0.7926,
+      "precision @0.5": 0.4671,
+      "recall @0.5": 0.6729,
+      "F1 @0.5": 0.5514
+    },
+    "Logistic regression | Random over-sampling": {
+      "PR-AUC": 0.5533,
+      "ROC-AUC": 0.792,
+      "precision @0.5": 0.4655,
+      "recall @0.5": 0.6759,
+      "F1 @0.5": 0.5513
+    },
+    "Logistic regression | Random under-sampling": {
+      "PR-AUC": 0.5538,
+      "ROC-AUC": 0.7918,
+      "precision @0.5": 0.4622,
+      "recall @0.5": 0.6721,
+      "F1 @0.5": 0.5478
+    },
+    "Logistic regression | SMOTE": {
+      "PR-AUC": 0.5532,
+      "ROC-AUC": 0.791,
+      "precision @0.5": 0.4635,
+      "recall @0.5": 0.6725,
+      "F1 @0.5": 0.5488
+    },
+    "XGBoost | Nothing": {
+      "PR-AUC": 0.6061,
+      "ROC-AUC": 0.8193,
+      "precision @0.5": 0.6802,
+      "recall @0.5": 0.3533,
+      "F1 @0.5": 0.4651
+    },
+    "XGBoost | Class weights": {
+      "PR-AUC": 0.6044,
+      "ROC-AUC": 0.8191,
+      "precision @0.5": 0.5212,
+      "recall @0.5": 0.6535,
+      "F1 @0.5": 0.5799
+    },
+    "XGBoost | Random over-sampling": {
+      "PR-AUC": 0.6041,
+      "ROC-AUC": 0.818,
+      "precision @0.5": 0.5241,
+      "recall @0.5": 0.6465,
+      "F1 @0.5": 0.5789
+    },
+    "XGBoost | Random under-sampling": {
+      "PR-AUC": 0.5968,
+      "ROC-AUC": 0.8154,
+      "precision @0.5": 0.494,
+      "recall @0.5": 0.7028,
+      "F1 @0.5": 0.5802
+    },
+    "XGBoost | SMOTE": {
+      "PR-AUC": 0.6053,
+      "ROC-AUC": 0.817,
+      "precision @0.5": 0.6494,
+      "recall @0.5": 0.4201,
+      "F1 @0.5": 0.5102
+    }
+  },
+  "anomalies": {
+    "flagged": 397,
+    "hit_rate_flagged": 0.12594458438287154,
+    "hit_rate_rest": 0.2407350216182829,
+    "xgb_all": 0.6070221053962719,
+    "xgb_without": 0.6059815504466748
+  },
+  "imputation_rmse": {
+    "Mean": {
+      "energy": 0.9902,
+      "loudness": 1.033,
+      "acousticness": 1.015,
+      "average": 1.0127
+    },
+    "Median": {
+      "energy": 0.997,
+      "loudness": 1.048,
+      "acousticness": 1.1022,
+      "average": 1.0491
+    },
+    "KNN (10 neighbours)": {
+      "energy": 0.6758,
+      "loudness": 0.8177,
+      "acousticness": 0.8765,
+      "average": 0.79
+    },
+    "Iterative (regression)": {
+      "energy": 0.6477,
+      "loudness": 0.7412,
+      "acousticness": 0.867,
+      "average": 0.752
+    }
+  },
+  "pca_cumulative": [
+    0.2182,
+    0.3726,
+    0.4857,
+    0.5849,
+    0.6824,
+    0.7776,
+    0.8626,
+    0.9235,
+    0.9778,
+    1.0
+  ],
+  "audio_only_cv": {
+    "10 audio features": {
+      "PR-AUC": 0.3376,
+      "PR-AUC std": 0.0105,
+      "ROC-AUC": 0.6456
+    },
+    "First 5 principal components": {
+      "PR-AUC": 0.2947,
+      "PR-AUC std": 0.0072,
+      "ROC-AUC": 0.6057
+    },
+    "First 2 principal components": {
+      "PR-AUC": 0.2703,
+      "PR-AUC std": 0.0088,
+      "ROC-AUC": 0.5601
+    }
+  },
+  "clusters": {
+    "0": {
+      "songs": 8269,
+      "hit rate": 0.281,
+      "most common genre": "rap"
+    },
+    "1": {
+      "songs": 6447,
+      "hit rate": 0.2341,
+      "most common genre": "edm"
+    },
+    "2": {
+      "songs": 3301,
+      "hit rate": 0.2345,
+      "most common genre": "r&b"
+    },
+    "3": {
+      "songs": 1808,
+      "hit rate": 0.0664,
+      "most common genre": "edm"
+    }
+  },
+  "text_cv": {
+    "Title words only": {
+      "PR-AUC": 0.3091,
+      "PR-AUC std": 0.0089,
+      "ROC-AUC": 0.5766
+    },
+    "Project features (logistic regression)": {
+      "PR-AUC": 0.5565,
+      "PR-AUC std": 0.0136,
+      "ROC-AUC": 0.7924
+    },
+    "Project features + title words": {
+      "PR-AUC": 0.5467,
+      "PR-AUC std": 0.0079,
+      "ROC-AUC": 0.786
+    }
+  },
+  "regression_cv": {
+    "Mean only (baseline)": {
+      "R\u00b2": -0.0004,
+      "MAE (points)": 19.0779,
+      "RMSE (points)": 23.0561
+    },
+    "Linear regression": {
+      "R\u00b2": 0.1569,
+      "MAE (points)": 17.2117,
+      "RMSE (points)": 21.166
+    },
+    "Ridge (L2), alpha by CV": {
+      "R\u00b2": 0.1569,
+      "MAE (points)": 17.2185,
+      "RMSE (points)": 21.1654
+    },
+    "Lasso (L1), alpha by CV": {
+      "R\u00b2": 0.1569,
+      "MAE (points)": 17.2187,
+      "RMSE (points)": 21.165
+    },
+    "XGBoost regressor": {
+      "R\u00b2": 0.2505,
+      "MAE (points)": 16.1106,
+      "RMSE (points)": 19.9558
+    }
+  },
+  "regression_as_classifier": {
+    "Ridge regression on the score, used as a ranking": {
+      "PR-AUC": 0.4294,
+      "ROC-AUC": 0.7283
+    },
+    "Logistic regression on hit / not hit (same features)": {
+      "PR-AUC": 0.4622,
+      "ROC-AUC": 0.7528
+    }
+  },
+  "forecast": {
+    "Mean of 2018": {
+      "MAE (songs per month)": 284.5833,
+      "MAPE": 0.5539
+    },
+    "Seasonal naive (same month of 2018)": {
+      "MAE (songs per month)": 284.5833,
+      "MAPE": 0.5845
+    },
+    "Holt-Winters (trend + season)": {
+      "MAE (songs per month)": 198.7771,
+      "MAPE": 0.3721
+    }
+  }
+}

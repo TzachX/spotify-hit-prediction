@@ -1,197 +1,234 @@
 {
   "model": "XGBoost",
-  "threshold": 0.24182021617889404,
+  "threshold": 0.24019171297550201,
   "features_removed": [
-    "name_words",
-    "is_live",
+    "mode",
     "is_instrumental",
-    "date_is_year_only"
+    "date_is_year_only",
+    "is_remaster",
+    "is_live"
   ],
   "cv": {
-    "PR-AUC": 0.6162872579627571,
-    "ROC-AUC": 0.8267057142770371,
-    "Precision": 0.5147973895887085,
-    "Recall": 0.6942284076954564,
-    "F1": 0.59119825708061,
-    "Accuracy": 0.7758183990442055
+    "PR-AUC": 0.6098746760258789,
+    "ROC-AUC": 0.8218798245370917,
+    "Precision": 0.5120942075111394,
+    "Recall": 0.6807700444256399,
+    "F1": 0.5845064026882208,
+    "Accuracy": 0.7692307692307693
   },
   "test": {
-    "PR-AUC": 0.6449902369955944,
-    "ROC-AUC": 0.8391164070184605,
-    "Precision": 0.5264499681325685,
-    "Recall": 0.6759410801963993,
-    "F1": 0.5919025438910784,
-    "Accuracy": 0.7823012232415902
+    "PR-AUC": 0.6396329627602335,
+    "ROC-AUC": 0.8357323427572528,
+    "Precision": 0.5246433203631647,
+    "Recall": 0.6844331641285956,
+    "F1": 0.5939794419970631,
+    "Accuracy": 0.7768811781319347
   },
+  "test_ci": {
+    "PR-AUC": {
+      "Test value": 0.64,
+      "95% CI low": 0.612,
+      "95% CI high": 0.666
+    },
+    "ROC-AUC": {
+      "Test value": 0.836,
+      "95% CI low": 0.823,
+      "95% CI high": 0.848
+    },
+    "Precision": {
+      "Test value": 0.525,
+      "95% CI low": 0.5,
+      "95% CI high": 0.549
+    },
+    "Recall": {
+      "Test value": 0.684,
+      "95% CI low": 0.658,
+      "95% CI high": 0.711
+    },
+    "F1": {
+      "Test value": 0.594,
+      "95% CI low": 0.573,
+      "95% CI high": 0.614
+    },
+    "Accuracy": {
+      "Test value": 0.777,
+      "95% CI low": 0.765,
+      "95% CI high": 0.788
+    }
+  },
+  "majority_accuracy": 0.762,
+  "l1_C": 0.02,
+  "n_train": 19825,
+  "n_test": 4957,
   "default_cv": {
     "Baseline (no features)": {
-      "PR-AUC": 0.2335,
+      "PR-AUC": 0.2384,
       "PR-AUC std": 0.0001,
       "ROC-AUC": 0.5,
       "ROC-AUC std": 0.0
     },
     "Logistic regression": {
-      "PR-AUC": 0.5559,
-      "PR-AUC std": 0.0097,
-      "ROC-AUC": 0.794,
-      "ROC-AUC std": 0.0054
+      "PR-AUC": 0.5565,
+      "PR-AUC std": 0.0136,
+      "ROC-AUC": 0.7924,
+      "ROC-AUC std": 0.0043
     },
     "Random forest": {
-      "PR-AUC": 0.5997,
-      "PR-AUC std": 0.011,
-      "ROC-AUC": 0.8171,
-      "ROC-AUC std": 0.0072
+      "PR-AUC": 0.601,
+      "PR-AUC std": 0.0131,
+      "ROC-AUC": 0.8154,
+      "ROC-AUC std": 0.0073
     },
     "XGBoost": {
-      "PR-AUC": 0.6104,
-      "PR-AUC std": 0.0038,
-      "ROC-AUC": 0.8235,
-      "ROC-AUC std": 0.0044
+      "PR-AUC": 0.607,
+      "PR-AUC std": 0.0137,
+      "ROC-AUC": 0.8194,
+      "ROC-AUC std": 0.0062
     }
   },
   "tuned_cv": {
     "Logistic regression": {
-      "PR-AUC": 0.5565,
-      "PR-AUC std": 0.0103,
-      "ROC-AUC": 0.7938,
-      "ROC-AUC std": 0.0053
+      "PR-AUC": 0.5569,
+      "PR-AUC std": 0.0136,
+      "ROC-AUC": 0.7926,
+      "ROC-AUC std": 0.0044
     },
     "Random forest": {
-      "PR-AUC": 0.6025,
-      "PR-AUC std": 0.0131,
-      "ROC-AUC": 0.8159,
-      "ROC-AUC std": 0.0072
+      "PR-AUC": 0.604,
+      "PR-AUC std": 0.0124,
+      "ROC-AUC": 0.8126,
+      "ROC-AUC std": 0.0067
     },
     "XGBoost": {
-      "PR-AUC": 0.6169,
-      "PR-AUC std": 0.0052,
-      "ROC-AUC": 0.8268,
-      "ROC-AUC std": 0.0041
+      "PR-AUC": 0.6107,
+      "PR-AUC std": 0.0138,
+      "ROC-AUC": 0.822,
+      "ROC-AUC std": 0.0063
     }
   },
   "exposure_cv": {
     "XGBoost - without exposure features": {
-      "PR-AUC": 0.6104,
-      "PR-AUC std": 0.0038,
-      "ROC-AUC": 0.8235,
-      "ROC-AUC std": 0.0044
+      "PR-AUC": 0.607,
+      "PR-AUC std": 0.0137,
+      "ROC-AUC": 0.8194,
+      "ROC-AUC std": 0.0062
     },
     "XGBoost - with exposure features": {
-      "PR-AUC": 0.6944,
-      "PR-AUC std": 0.0139,
-      "ROC-AUC": 0.8577,
-      "ROC-AUC std": 0.0061
+      "PR-AUC": 0.712,
+      "PR-AUC std": 0.0135,
+      "ROC-AUC": 0.8605,
+      "ROC-AUC std": 0.0072
     }
   },
   "robust_cv": {
     "Standard CV (artists shared across folds)": {
-      "PR-AUC": 0.6169,
-      "PR-AUC std": 0.0052,
-      "ROC-AUC": 0.8268,
-      "ROC-AUC std": 0.0041
+      "PR-AUC": 0.6107,
+      "PR-AUC std": 0.0138,
+      "ROC-AUC": 0.822,
+      "ROC-AUC std": 0.0063
     },
     "Grouped CV (unseen artists only)": {
-      "PR-AUC": 0.4734,
-      "PR-AUC std": 0.0169,
-      "ROC-AUC": 0.7651,
-      "ROC-AUC std": 0.0083
+      "PR-AUC": 0.4687,
+      "PR-AUC std": 0.0177,
+      "ROC-AUC": 0.7603,
+      "ROC-AUC std": 0.0126
     }
   },
   "lift": {
     "top 5%": {
-      "Songs": 261,
-      "Actual hits": 227,
-      "Hit rate (precision)": 0.87,
-      "Lift vs random": 3.724,
-      "Share of all hits found": 0.186
+      "Songs": 247,
+      "Actual hits": 211,
+      "Hit rate (precision)": 0.854,
+      "Lift vs random": 3.583,
+      "Share of all hits found": 0.179
     },
     "top 10%": {
-      "Songs": 523,
-      "Actual hits": 396,
-      "Hit rate (precision)": 0.757,
-      "Lift vs random": 3.242,
-      "Share of all hits found": 0.324
+      "Songs": 495,
+      "Actual hits": 371,
+      "Hit rate (precision)": 0.749,
+      "Lift vs random": 3.143,
+      "Share of all hits found": 0.314
     },
     "top 20%": {
-      "Songs": 1046,
-      "Actual hits": 640,
-      "Hit rate (precision)": 0.612,
-      "Lift vs random": 2.62,
-      "Share of all hits found": 0.524
+      "Songs": 991,
+      "Actual hits": 617,
+      "Hit rate (precision)": 0.623,
+      "Lift vs random": 2.611,
+      "Share of all hits found": 0.522
     },
     "top 30%": {
-      "Songs": 1569,
-      "Actual hits": 826,
-      "Hit rate (precision)": 0.526,
-      "Lift vs random": 2.254,
-      "Share of all hits found": 0.676
+      "Songs": 1487,
+      "Actual hits": 791,
+      "Hit rate (precision)": 0.532,
+      "Lift vs random": 2.231,
+      "Share of all hits found": 0.669
     }
   },
   "confusion_matrix": [
     [
-      3267,
-      743
+      3042,
+      733
     ],
     [
-      396,
-      826
+      373,
+      809
     ]
   ],
   "by_genre": {
     "edm": {
-      "songs": 941.0,
-      "hit rate": 0.082,
-      "ROC-AUC": 0.851,
-      "precision": 0.516,
-      "recall": 0.416
+      "songs": 863.0,
+      "hit rate": 0.116,
+      "ROC-AUC": 0.866,
+      "precision": 0.64,
+      "recall": 0.48
     },
     "latin": {
-      "songs": 798.0,
-      "hit rate": 0.266,
-      "ROC-AUC": 0.816,
-      "precision": 0.535,
-      "recall": 0.684
+      "songs": 743.0,
+      "hit rate": 0.256,
+      "ROC-AUC": 0.805,
+      "precision": 0.515,
+      "recall": 0.642
     },
     "pop": {
-      "songs": 915.0,
-      "hit rate": 0.348,
-      "ROC-AUC": 0.806,
-      "precision": 0.586,
-      "recall": 0.72
+      "songs": 811.0,
+      "hit rate": 0.317,
+      "ROC-AUC": 0.837,
+      "precision": 0.544,
+      "recall": 0.763
     },
     "r&b": {
       "songs": 832.0,
-      "hit rate": 0.234,
-      "ROC-AUC": 0.844,
-      "precision": 0.551,
-      "recall": 0.687
+      "hit rate": 0.232,
+      "ROC-AUC": 0.848,
+      "precision": 0.592,
+      "recall": 0.684
     },
     "rap": {
-      "songs": 997.0,
-      "hit rate": 0.207,
-      "ROC-AUC": 0.812,
-      "precision": 0.467,
-      "recall": 0.592
+      "songs": 962.0,
+      "hit rate": 0.228,
+      "ROC-AUC": 0.821,
+      "precision": 0.502,
+      "recall": 0.639
     },
     "rock": {
-      "songs": 749.0,
-      "hit rate": 0.286,
-      "ROC-AUC": 0.8,
-      "precision": 0.481,
-      "recall": 0.766
+      "songs": 746.0,
+      "hit rate": 0.299,
+      "ROC-AUC": 0.775,
+      "precision": 0.465,
+      "recall": 0.767
     }
   },
   "top_shap": {
-    "track_artist_te": 0.14900000393390656,
-    "subgenre_te": 0.1420000046491623,
-    "track_artist_count": 0.10300000011920929,
-    "song_age_years": 0.08299999684095383,
-    "instrumentalness": 0.061000000685453415,
-    "loudness": 0.05900000035762787,
-    "energy": 0.04899999871850014,
-    "danceability": 0.041999999433755875,
+    "track_artist_te": 0.16300000250339508,
+    "subgenre_te": 0.14399999380111694,
+    "track_artist_count": 0.10400000214576721,
+    "song_age_years": 0.08799999952316284,
+    "instrumentalness": 0.06400000303983688,
+    "loudness": 0.0560000017285347,
+    "energy": 0.050999999046325684,
+    "danceability": 0.0430000014603138,
     "duration_min": 0.026000000536441803,
-    "is_remix": 0.02199999988079071
+    "speechiness": 0.02500000037252903
   },
   "best_params": {
     "colsample_bytree": 0.6838579015297168,

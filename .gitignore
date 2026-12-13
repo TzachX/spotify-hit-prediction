@@ -11,3 +11,7 @@ reports/*.html
 # Credentials
 kaggle.json
 .env
+
+# Not part of the submission
+*.zip
+ML Project Structure.docx.pdf
