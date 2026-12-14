@@ -249,11 +249,15 @@ def ensure_processed(filename: str, upstream_notebook: str) -> Path:
 
         nb = ROOT / "notebooks" / upstream_notebook
         print(f"{filename} not found - running {upstream_notebook} first ...")
-        subprocess.run(
+        run = subprocess.run(
             [sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook",
              "--execute", "--output-dir", str(DATA_DIR / "_runs"), str(nb)],
-            check=True,
+            capture_output=True, text=True,
         )
+        if run.returncode != 0:
+            # Show the end of the error so the cause is visible in the calling notebook
+            print(run.stderr[-4000:])
+            raise RuntimeError(f"{upstream_notebook} failed - see the error printed above.")
     return path
 
 
